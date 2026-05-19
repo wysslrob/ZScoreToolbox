@@ -3,6 +3,9 @@
 import queue
 import tkinter as tk
 from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from tkinter import filedialog
 from PIL import Image, ImageTk, ImageEnhance
 
 # ---------------------------------------------------------------------------
@@ -56,6 +59,21 @@ POLL_INTERVAL_MS = 50
 POPUP_DESTROY_DELAY_MS = 100
 BG_COLOR = "#1a1a2e"
 BTN_COLOR = "#3d3d6b"
+
+
+@dataclass(frozen=True)
+class CsvInputOptions:
+    """User input for a CSV-backed Z-score calculation."""
+
+    file_path: Path
+    value_column: str
+    lookback: int
+    symbol: str
+    timeframe: str
+    measurement_type: str
+    sign_policy: str
+    notes: str
+    save_screenshot: bool
 
 # ---------------------------------------------------------------------------
 # Step definitions
@@ -470,6 +488,156 @@ class DrawWindow:
 
 
 # ---------------------------------------------------------------------------
+# CSV data mode dialog
+# ---------------------------------------------------------------------------
+
+def choose_csv_file() -> Path | None:
+    """Ask the user to choose a CSV file for data mode."""
+    selected = filedialog.askopenfilename(
+        parent=_root,
+        title="Select CSV file",
+        filetypes=[("CSV files", "*.csv"), ("All files", "*.*")],
+    )
+    return Path(selected) if selected else None
+
+
+def show_csv_input_dialog(
+    file_path: Path,
+    headers: list[str],
+    done_callback: Callable[[CsvInputOptions | None], None],
+) -> None:
+    """Collect CSV mode options in a compact modal dialog."""
+    popup = tk.Toplevel(_root)
+    popup.title("Data Z-Score from CSV")
+    popup.configure(bg=BG_COLOR)
+    popup.resizable(False, False)
+    popup.attributes("-topmost", True)
+
+    body = tk.Frame(popup, bg=BG_COLOR, padx=18, pady=16)
+    body.pack(fill="both", expand=True)
+
+    tk.Label(
+        body,
+        text="Data Z-Score",
+        bg=BG_COLOR,
+        fg="#aaaacc",
+        font=("Segoe UI", 13, "bold"),
+    ).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 8))
+
+    tk.Label(
+        body,
+        text=file_path.name,
+        bg=BG_COLOR,
+        fg="#cccccc",
+        font=("Segoe UI", 9),
+    ).grid(row=1, column=0, columnspan=2, sticky="w", pady=(0, 12))
+
+    value_var = tk.StringVar(value=headers[-1] if headers else "")
+    lookback_var = tk.StringVar(value="100")
+    symbol_var = tk.StringVar(value="unknown")
+    timeframe_var = tk.StringVar(value="1D")
+    type_var = tk.StringVar(value="price_zscore")
+    sign_var = tk.StringVar(value="high_is_expensive")
+    notes_var = tk.StringVar(value="")
+    screenshot_var = tk.BooleanVar(value=True)
+
+    label_style = dict(bg=BG_COLOR, fg="#aaaacc", font=("Segoe UI", 9))
+    entry_style = dict(bg="#111122", fg="white", insertbackground="white",
+                       relief="flat", width=28)
+
+    def _label(row: int, text: str) -> None:
+        tk.Label(body, text=text, **label_style).grid(
+            row=row, column=0, sticky="w", pady=4, padx=(0, 10)
+        )
+
+    _label(2, "Value column")
+    tk.OptionMenu(body, value_var, *headers).grid(row=2, column=1, sticky="ew", pady=4)
+
+    fields = [
+        ("Lookback", lookback_var),
+        ("Symbol", symbol_var),
+        ("Timeframe", timeframe_var),
+        ("Measurement type", type_var),
+        ("Sign policy", sign_var),
+        ("Notes", notes_var),
+    ]
+    for offset, (label, variable) in enumerate(fields, start=3):
+        _label(offset, label)
+        tk.Entry(body, textvariable=variable, **entry_style).grid(
+            row=offset, column=1, sticky="ew", pady=4
+        )
+
+    tk.Checkbutton(
+        body,
+        text="Save screenshot with result",
+        variable=screenshot_var,
+        bg=BG_COLOR,
+        fg="#cccccc",
+        selectcolor="#111122",
+        activebackground=BG_COLOR,
+        activeforeground="#ffffff",
+        font=("Segoe UI", 9),
+    ).grid(row=9, column=0, columnspan=2, sticky="w", pady=(8, 4))
+
+    error_var = tk.StringVar(value="")
+    tk.Label(
+        body,
+        textvariable=error_var,
+        bg=BG_COLOR,
+        fg="#ff5252",
+        font=("Segoe UI", 9),
+        wraplength=320,
+    ).grid(row=10, column=0, columnspan=2, sticky="w")
+
+    btn_frame = tk.Frame(body, bg=BG_COLOR)
+    btn_frame.grid(row=11, column=0, columnspan=2, sticky="e", pady=(12, 0))
+
+    btn_style = dict(
+        bg=BTN_COLOR, fg="white", font=("Segoe UI", 10),
+        relief="flat", padx=12, pady=6, cursor="hand2",
+    )
+
+    def _cancel() -> None:
+        popup.destroy()
+        done_callback(None)
+
+    def _run() -> None:
+        try:
+            lookback = int(lookback_var.get().strip())
+        except ValueError:
+            error_var.set("Lookback must be an integer.")
+            return
+        if lookback < 2:
+            error_var.set("Lookback must be at least 2 rows.")
+            return
+        popup.destroy()
+        done_callback(
+            CsvInputOptions(
+                file_path=file_path,
+                value_column=value_var.get().strip(),
+                lookback=lookback,
+                symbol=symbol_var.get().strip() or "unknown",
+                timeframe=timeframe_var.get().strip() or "unknown",
+                measurement_type=type_var.get().strip() or "price_zscore",
+                sign_policy=sign_var.get().strip() or "custom",
+                notes=notes_var.get().strip(),
+                save_screenshot=bool(screenshot_var.get()),
+            )
+        )
+
+    tk.Button(btn_frame, text="Cancel", command=_cancel, **btn_style).pack(
+        side="left", padx=4
+    )
+    tk.Button(btn_frame, text="Calculate", command=_run, **btn_style).pack(
+        side="left", padx=4
+    )
+
+    popup.protocol("WM_DELETE_WINDOW", _cancel)
+    _center_popup(popup)
+    popup.grab_set()
+
+
+# ---------------------------------------------------------------------------
 # Result and error popups
 # ---------------------------------------------------------------------------
 
@@ -480,7 +648,12 @@ def _center_popup(popup: tk.Toplevel) -> None:
     popup.geometry(f"+{(sw - w)//2}+{(sh - h)//2}")
 
 
-def show_result(z: float, measure_again_callback=None) -> None:
+def show_result(
+    z: float,
+    measure_again_callback=None,
+    details: list[str] | None = None,
+    status: str | None = None,
+) -> None:
     """Display the calculated Z-score in a centered popup with gauge and actions."""
     popup = tk.Toplevel(_root)
     popup.title("Z-Score Result")
@@ -508,6 +681,28 @@ def show_result(z: float, measure_again_callback=None) -> None:
     # Direction label
     tk.Label(popup, text=f"{arrow} {direction}", bg=BG_COLOR, fg="#cccccc",
              font=("Segoe UI", 10)).pack(pady=(2, 10))
+
+    if details:
+        tk.Label(
+            popup,
+            text="\n".join(details),
+            bg=BG_COLOR,
+            fg="#aaaacc",
+            font=("Segoe UI", 9),
+            justify="left",
+            wraplength=320,
+        ).pack(padx=24, pady=(0, 10), anchor="w")
+
+    if status:
+        tk.Label(
+            popup,
+            text=status,
+            bg=BG_COLOR,
+            fg="#00bfff",
+            font=("Segoe UI", 9),
+            justify="left",
+            wraplength=320,
+        ).pack(padx=24, pady=(0, 10), anchor="w")
 
     # --- Visual gauge bar (-3 to +3) ---
     gauge_frame = tk.Frame(popup, bg=BG_COLOR)

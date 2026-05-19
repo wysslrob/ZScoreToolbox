@@ -30,6 +30,38 @@ For a faster workflow, use **Draw Mode** (**Ctrl+Alt+D** or tray menu → *Draw 
 
 This is ideal when you can trace a visible trend and want a quick Z-score without manually identifying Mean/±1 SD lines.
 
+## Data Mode and History
+
+Use **Data Z-Score from CSV** from the tray menu to calculate a Z-score from structured time-series data:
+
+1. Select a CSV file.
+2. Choose the numeric value column.
+3. Enter a rolling lookback window, symbol, timeframe, measurement type, sign policy, and optional notes.
+4. The toolbox calculates the latest rolling Z-score and stores the result in history.
+
+Click, draw, and data measurements are saved to:
+
+```text
+%USERPROFILE%\Documents\ZScoreToolboxHistory\
+```
+
+The history is grouped by date:
+
+```text
+ZScoreToolboxHistory/
+  2026/
+    2026-05/
+      2026-05-18/
+        measurements.csv
+        screenshots/
+        inputs/
+```
+
+Each successful measurement appends a row to the daily `measurements.csv`.
+Visual modes save the captured screenshot automatically. Data mode can also
+copy the input CSV into the dated `inputs/` folder and optionally save a
+desktop screenshot with the result.
+
 ---
 ## Download
 👉 [ZScoreToolbox.exe](https://github.com/wysslrob/ZScoreToolbox/releases/latest/download/ZScoreToolbox.exe)
@@ -95,11 +127,14 @@ ZScoreToolbox/
 │   ├── main.py          # entry point, tray icon, measurement workflow
 │   ├── capture.py       # screenshot capture via mss
 │   ├── ui.py            # click overlay, step panel, result/error popups
-│   └── calculator.py    # Z-score calculation
+│   ├── calculator.py    # visual Z-score calculation
+│   ├── data_engine.py   # CSV-backed Z-score calculation
+│   └── history.py       # dated CSV/screenshot history persistence
 ├── assets/              # icon.ico (for PyInstaller builds)
 ├── build_tools/
 │   ├── build.bat        # PyInstaller build script
 │   └── generate_icon.py # generates assets/icon.ico via Pillow
+├── docs/                # implementation concepts
 ├── run.py               # development entry point
 └── requirements.txt
 ```
