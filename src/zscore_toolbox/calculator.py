@@ -16,8 +16,18 @@ def compute_zscore(
     The scale is derived from the vertical distance between Mean and SD marks.
     If +/-2 SD values are provided, all available SD distances are averaged
     for a more accurate SD pixel calculation.
-    Raises ValueError if the SD marks are too close together to be meaningful.
+    Raises ValueError if the SD marks are in the wrong vertical position
+    (+1SD/+2SD must be above the mean, i.e. smaller y; -1SD/-2SD below it),
+    or if the SD marks are too close together to be meaningful.
     """
+    if y_plus1sd >= y_mean:
+        raise ValueError("The +1 SD mark must be above the mean mark.")
+    if y_minus1sd <= y_mean:
+        raise ValueError("The -1 SD mark must be below the mean mark.")
+    if y_plus2sd is not None and y_plus2sd >= y_mean:
+        raise ValueError("The +2 SD mark must be above the mean mark.")
+    if y_minus2sd is not None and y_minus2sd <= y_mean:
+        raise ValueError("The -2 SD mark must be below the mean mark.")
     sd_estimates: list[float] = [
         y_mean - y_plus1sd,   # 1 SD above mean
         y_minus1sd - y_mean,  # 1 SD below mean
