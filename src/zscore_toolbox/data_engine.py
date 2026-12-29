@@ -56,10 +56,18 @@ def _parse_number(value: str, row_number: int, column: str) -> float:
     text = value.strip().replace(" ", "")
     if not text:
         raise DataValidationError(f"Missing value in row {row_number}, column '{column}'.")
-    if "," in text and "." not in text:
+    if "," in text and "." in text:
+        # Both separators present: the later one is the decimal separator,
+        # the earlier one is the thousands separator.
+        if text.rfind(",") > text.rfind("."):
+            # e.g. '1.234,56' -> 1234.56
+            text = text.replace(".", "").replace(",", ".")
+        else:
+            # e.g. '1,234.56' -> 1234.56
+            text = text.replace(",", "")
+    elif "," in text:
+        # Single comma type acts as decimal separator ('1,234' -> 1.234).
         text = text.replace(",", ".")
-    else:
-        text = text.replace(",", "")
     try:
         return float(text)
     except ValueError as exc:
