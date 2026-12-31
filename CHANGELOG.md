@@ -1,6 +1,8 @@
 # Changelog
 
-## v1.0.8 — 2026-12-31
+## v1.0.9 — 2026-12-31
+
+- Replaces v1.0.8, which was published without a download
 
 - New: **Data Z-Score from CSV** in the tray menu (value column, rolling lookback, symbol, timeframe, notes)
 - New: measurement history in `Documents\ZScoreToolboxHistory`, one `measurements.csv` per day; **Open History Folder** in the tray menu

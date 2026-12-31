@@ -22,4 +22,4 @@ If applicable, add screenshots.
 
 **System:**
 - OS: Windows 10 / 11
-- Version: [e.g. v1.0.8]
+- Version: [e.g. v1.0.9]

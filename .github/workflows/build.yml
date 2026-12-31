@@ -1,7 +1,14 @@
 name: Build
+# Published releases are immutable: build into a draft, check it, then publish.
+# Start: gh workflow run Build -f tag=vX.Y.Z
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag, e.g. v1.0.9"
+        required: true
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -23,3 +30,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/ZScoreToolbox.exe
+          tag_name: ${{ inputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: ZScoreToolbox ${{ inputs.tag }}
+          draft: true
