@@ -4,8 +4,8 @@
 
 | Version | Supported |
 |---------|-----------|
-| 1.0.4   | ✅ Yes    |
-| < 1.0.4 | ❌ No     |
+| 1.0.8   | ✅ Yes    |
+| < 1.0.8 | ❌ No     |
 
 Only the latest release receives security fixes. Please update to the most recent
 version before reporting an issue.
@@ -35,7 +35,7 @@ no network communication of its own.  The relevant attack surface is:
 | Area | Notes |
 |------|-------|
 | **Python dependencies** | Pillow, keyboard, mss, pystray — automatically scanned weekly via `pip-audit` in CI |
-| **Screenshot data** | The app captures a single screenshot per measurement and discards it immediately; no data is stored or transmitted |
+| **Screenshot data** | Since v1.0.8 the full screenshot of every click/draw measurement is stored locally in `Documents\ZScoreToolboxHistory` (data mode: optional). It can contain anything visible on screen; delete the folder to remove it. Nothing is transmitted |
 | **Hotkey listener** | Uses the `keyboard` library to listen for Ctrl+Alt+S globally; no keylogging or data retention |
 | **Clipboard** | The user explicitly clicks "Copy" to write a Z-score value; no automatic clipboard access |
 | **Network** | No inbound or outbound network connections except `pip install` during setup/build |

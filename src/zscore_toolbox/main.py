@@ -81,12 +81,16 @@ def _save_history_row(
     source_file: Path | None = None,
 ) -> str:
     """Persist a measurement and return a status message for the popup."""
-    saved = save_measurement(
-        row,
-        screenshot=screenshot,
-        source_file=source_file,
-        copy_source=source_file is not None,
-    )
+    try:
+        saved = save_measurement(
+            row,
+            screenshot=screenshot,
+            source_file=source_file,
+            copy_source=source_file is not None,
+        )
+    except OSError as e:
+        # A full disk or a locked CSV must not hide the measured value.
+        return f"Not saved to history: {e}"
     return f"Saved: {saved.csv_path}"
 
 

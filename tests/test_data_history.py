@@ -1,3 +1,4 @@
+import pytest
 import csv
 import sys
 import tempfile
@@ -67,3 +68,14 @@ class DataHistoryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_a_failed_save_still_reports_the_measurement(monkeypatch):
+    pytest.importorskip("keyboard")
+    from zscore_toolbox import main
+
+    def fail(*args, **kwargs):
+        raise PermissionError("measurements.csv is locked")
+
+    monkeypatch.setattr(main, "save_measurement", fail)
+    assert main._save_history_row({}, None).startswith("Not saved to history:")

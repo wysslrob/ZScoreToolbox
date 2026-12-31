@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.8 — 2026-12-31
+
+- New: **Data Z-Score from CSV** in the tray menu (value column, rolling lookback, symbol, timeframe, notes)
+- New: measurement history in `Documents\ZScoreToolboxHistory`, one `measurements.csv` per day; **Open History Folder** in the tray menu
+- **Privacy note:** click and draw measurements now save the full screenshot to that local folder. Nothing is uploaded
+- Click mode rejects SD marks placed on the wrong side of the mean
+- CSV numbers accept `1,234.56` and `1.234,56`
+- Fixed: error popup after a failed screenshot
+
 ## v1.0.7 — 2026-03-22
 
 - Result popup closes on focus loss
